@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="Block Blast Lite — a clean, minimalist dark-mode 8x8 polyomino block puzzle game playable with mouse or touch." />
+  <meta name="theme-color" content="#0d1320" />
+  <title>Block Blast Lite</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell" id="app">
+    <header class="game-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="bm-c bm-1"></span>
+          <span class="bm-c bm-2"></span>
+          <span class="bm-c bm-3"></span>
+          <span class="bm-c bm-4"></span>
+        </span>
+        <h1 class="brand-title">Block Blast <span class="brand-sub">Lite</span></h1>
+      </div>
+
+      <div class="scoreboard" aria-live="polite">
+        <div class="score-stat" id="best-score-card">
+          <span class="stat-label">
+            <svg class="icon-crown" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+              <path fill="currentColor" d="M3 18L2 7l5.5 4.2L12 5l4.5 6.2L22 7l-1 11H3zm0 2h18v2H3v-2z" />
+            </svg>
+            Best
+          </span>
+          <span class="stat-value stat-best" id="best-score">0</span>
+        </div>
+
+        <div class="score-divider" aria-hidden="true"></div>
+
+        <div class="score-stat score-stat-current" id="current-score-card">
+          <span class="stat-label">Score</span>
+          <span class="stat-value stat-current" id="current-score">0</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          id="mute-toggle"
+          class="icon-btn"
+          aria-label="Mute sound effects"
+          aria-pressed="false"
+          title="Mute / Unmute (M)"
+        >
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="restart-btn"
+          class="icon-btn"
+          aria-label="Restart game"
+          title="New game"
+        >
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="board-stage" aria-label="Game board">
+      <div class="board-frame" id="board-frame">
+        <div class="board-grid" id="board-grid" role="grid" aria-label="8 by 8 puzzle grid"></div>
+        <div class="board-fx-layer" id="board-fx-layer" aria-hidden="true"></div>
+        <div class="streak-banner" id="streak-banner" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="tray-stage" aria-label="Available block shapes">
+      <div class="tray-container" id="tray-container">
+        <div class="tray-slot" data-slot="0" id="tray-slot-0" aria-label="Piece slot 1"></div>
+        <div class="tray-slot" data-slot="1" id="tray-slot-1" aria-label="Piece slot 2"></div>
+        <div class="tray-slot" data-slot="2" id="tray-slot-2" aria-label="Piece slot 3"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="drag-layer" id="drag-layer" aria-hidden="true"></div>
+
+  <div class="overlay" id="game-over-overlay" role="dialog" aria-modal="true" aria-labelledby="game-over-title" hidden>
+    <div class="overlay-card">
+      <div class="new-best-tag" id="new-best-tag" hidden>NEW BEST</div>
+      <h2 class="overlay-title" id="game-over-title">No Moves Left</h2>
+      <p class="overlay-subtitle">Every remaining block ran out of space.</p>
+
+      <div class="overlay-scores">
+        <div class="overlay-score-box overlay-score-primary">
+          <span class="overlay-score-label">Score</span>
+          <span class="overlay-score-value" id="final-score">0</span>
+        </div>
+        <div class="overlay-score-box">
+          <span class="overlay-score-label">Best</span>
+          <span class="overlay-score-value overlay-score-best" id="final-best-score">0</span>
+        </div>
+      </div>
+
+      <div class="overlay-meta">
+        <div class="meta-item">
+          <span class="meta-value" id="stat-lines">0</span>
+          <span class="meta-label">Lines</span>
+        </div>
+        <div class="meta-sep" aria-hidden="true"></div>
+        <div class="meta-item">
+          <span class="meta-value" id="stat-best-combo">0</span>
+          <span class="meta-label">Max Combo</span>
+        </div>
+        <div class="meta-sep" aria-hidden="true"></div>
+        <div class="meta-item">
+          <span class="meta-value" id="stat-pieces">0</span>
+          <span class="meta-label">Blocks</span>
+        </div>
+      </div>
+
+      <button type="button" id="play-again-btn" class="primary-btn">
+        Play Again
+      </button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
